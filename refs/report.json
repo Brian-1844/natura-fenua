@@ -36,5 +36,50 @@
    "sure": 0.7,
    "maybe": 0.55
   }
+ },
+ "nuages": {
+  "photos_recues": {
+   "altocumulus": 1,
+   "cirrocumulus": 2,
+   "cirrus": 6,
+   "cumulus": 3,
+   "stratocumulus": 3
+  },
+  "photos_gardees": {
+   "altocumulus": 1,
+   "cirrocumulus": 2,
+   "cirrus": 6,
+   "cumulus": 3,
+   "stratocumulus": 3
+  },
+  "seances": 15,
+  "precision_test": 0.6,
+  "seuils": null
+ },
+ "oiseaux": {
+  "photos_recues": {
+   "uupa": 1
+  },
+  "photos_gardees": {
+   "uupa": 1
+  },
+  "seances": 1,
+  "precision_test": null,
+  "seuils": null
+ },
+ "champignons": {
+  "photos_recues": {
+   "ganoderme": 5,
+   "lentin": 3,
+   "polypore-jaune": 3
+  },
+  "photos_gardees": {
+   "ganoderme": 5,
+   "lentin": 3,
+   "polypore-jaune": 3
+  },
+  "seances": 11,
+  "precision_test": 0.727,
+  "seuils": null
  }
 }

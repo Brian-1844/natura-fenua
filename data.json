@@ -1058,6 +1058,48 @@
     ]
    ],
    "warn": "Tiges épineuses. Envahissante dans les pâturages."
+  },
+  {
+   "id": "blechnum",
+   "fr": "Grande fougère Blechnum",
+   "sci": "Blechnum sp. (probablement B. orientale)",
+   "info": [
+    [
+     "Catégorie",
+     "Fougère"
+    ],
+    [
+     "À photographier",
+     "Grandes frondes en échelle, folioles longues aux bords ondulés, jeunes pousses rougeâtres"
+    ],
+    [
+     "Usages",
+     "Talus et sous-bois de montagne"
+    ]
+   ]
+  },
+  {
+   "id": "heterotis",
+   "fr": "Mélastome rampant à fleurs roses",
+   "sci": "Heterotis rotundifolia (probable)",
+   "info": [
+    [
+     "Catégorie",
+     "Petite plante rampante à fleurs"
+    ],
+    [
+     "À photographier",
+     "Fleur rose à 5 pétales, étamines jaunes et violettes recourbées, feuilles velues à nervures parallèles"
+    ],
+    [
+     "Usages",
+     "Couvre-sol"
+    ]
+   ],
+   "warn": "Introduite, de la même famille que le miconia : à surveiller.",
+   "similar": [
+    "mikonia"
+   ]
   }
  ],
  "nuages": [
@@ -1822,10 +1864,48 @@
     ],
     [
      "Signes",
-     "Grande console brune et vernie"
+     "Grande console brillante comme vernie, rouge-brun à zones concentriques, bord blanc"
     ]
    ],
-   "warn": "Non comestible ; signe d'arbre malade"
+   "warn": "Non comestible ; signe d'arbre malade",
+   "similar": [
+    "polypore-jaune"
+   ]
+  },
+  {
+   "id": "polypore-jaune",
+   "fr": "Polypore jaune-brun",
+   "sci": "Hymenochaetaceae (Phellinus / Fulvifomes probable)",
+   "info": [
+    [
+     "Où il pousse",
+     "Bois mort, souches, au ras du sol"
+    ],
+    [
+     "Signes",
+     "Consoles dures jaune-ocre à brun-rouille, zones concentriques, dessous brun-olive à pores"
+    ]
+   ],
+   "warn": "Non comestible (dur comme du bois).",
+   "similar": [
+    "ganoderme"
+   ]
+  },
+  {
+   "id": "lentin",
+   "fr": "Lentin poilu",
+   "sci": "Lentinus / Panus sp.",
+   "info": [
+    [
+     "Où il pousse",
+     "Troncs morts au sol, en groupes"
+    ],
+    [
+     "Signes",
+     "Chapeau beige couvert de petits poils ou écailles, creux au centre, pied brun court, chair coriace"
+    ]
+   ],
+   "warn": "Ne rien manger sans avis d'expert."
   }
  ],
  "credits": [

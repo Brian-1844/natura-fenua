@@ -1,0 +1,134 @@
+# Natura Fenua : à chaque envoi sur GitHub
+#  1) prépare la reconnaissance à partir des photos (dossier photos/ -> refs/)
+#  2) construit l'APK Android et le publie dans « Releases » (le bouton de mise à jour le trouve là)
+name: Reconnaissance + APK Android
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Télécharger le modèle d'IA (MobileNet V3)
+        run: |
+          mkdir -p models
+          curl -fsSL -o models/mobilenet_v3_large.tflite https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_large/float32/latest/mobilenet_v3_large.tflite
+          ls -la models
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Apprendre à partir des photos
+        run: |
+          pip install -q mediapipe==0.10.14 pillow numpy
+          python tools/build_refs.py --model models/mobilenet_v3_large.tflite
+          cat refs/report.json || true
+
+      - name: Garder le résultat dans le dépôt (pour la version web)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add -A refs
+          if git diff --cached --quiet; then echo "Rien de nouveau"; else
+            git commit -m "Reconnaissance mise à jour à partir des photos [skip ci]"
+            git pull --rebase origin main && git push origin HEAD:main
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Préparer le projet Android (Capacitor)
+        run: |
+          VERSION=$(node -p "require('./version.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p build/www
+          cp index.html manifest.json version.json data.json icon-192.png icon-512.png build/www/
+          cp -r refs models vendor demo build/www/
+          cp -r assets build/assets
+          cd build
+          node -e "require('fs').writeFileSync('www/build.json', JSON.stringify({build: ${{ github.run_number }}, version: '$VERSION'}))"
+          node -e "require('fs').writeFileSync('capacitor.config.json', JSON.stringify({appId: 'pf.brigato.naturafenua', appName: 'Natura Fenua', webDir: 'www'}, null, 2))"
+          npm init -y > /dev/null
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 @capacitor-community/file-opener@7
+          npm install @mediapipe/tasks-vision@0.10.14
+          mkdir -p www/mediapipe
+          cp node_modules/@mediapipe/tasks-vision/vision_bundle.mjs www/mediapipe/vision_bundle.js
+          cp -r node_modules/@mediapipe/tasks-vision/wasm www/mediapipe/wasm
+          npx cap add android
+
+      - name: Autorisations (caméra, micro, GPS) et numéro de version
+        working-directory: build
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' "$M"
+          G=android/app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" "$G"
+          sed -i "s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" "$G"
+
+      - name: Icône de l'app
+        working-directory: build
+        continue-on-error: true
+        run: npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#1f5c3a' --splashBackgroundColor '#f5f1e6' --splashBackgroundColorDark '#14281c'
+
+      - name: Construire l'APK
+        working-directory: build
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Signer l'APK (clé secrète)
+        working-directory: build/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Il manque les secrets KEYSTORE_BASE64 et KEYSTORE_PASSWORD (Settings > Secrets and variables > Actions). Voir le README."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > /tmp/ks.jks
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/aligned.apk
+          "$BT/apksigner" sign --ks /tmp/ks.jks --ks-pass "pass:$KEYSTORE_PASSWORD" --key-pass "pass:$KEYSTORE_PASSWORD" --ks-key-alias "${KEYSTORE_ALIAS:-hio}" --out "$GITHUB_WORKSPACE/natura-fenua.apk" /tmp/aligned.apk
+          "$BT/apksigner" verify "$GITHUB_WORKSPACE/natura-fenua.apk"
+          rm -f /tmp/ks.jks
+
+      - name: Garder l'APK dans les fichiers du build
+        uses: actions/upload-artifact@v4
+        with:
+          name: natura-fenua-apk
+          path: natura-fenua.apk
+
+      - name: Publier la nouvelle version (Releases)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Natura Fenua ${{ env.VERSION }} (build ${{ github.run_number }})
+          body: |
+            Nouvelle version de Natura Fenua.
+            Sur ton téléphone Android : télécharge natura-fenua.apk puis ouvre-le pour l'installer.
+          files: natura-fenua.apk
+          make_latest: true

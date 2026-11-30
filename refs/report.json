@@ -1,0 +1,40 @@
+{
+ "plantes": {
+  "photos_recues": {
+   "adiantum": 2,
+   "bauhinia": 8,
+   "blechnum": 3,
+   "croton": 1,
+   "groseillier": 5,
+   "heterotis": 1,
+   "kalanchoe": 3,
+   "monstera": 7,
+   "nono": 36,
+   "pteris-argentee": 3,
+   "rivina": 2,
+   "sansevieria-trif": 3,
+   "zamioculcas": 3
+  },
+  "photos_gardees": {
+   "adiantum": 2,
+   "bauhinia": 8,
+   "blechnum": 3,
+   "croton": 1,
+   "groseillier": 5,
+   "heterotis": 1,
+   "kalanchoe": 3,
+   "monstera": 7,
+   "nono": 36,
+   "pteris-argentee": 3,
+   "rivina": 2,
+   "sansevieria-trif": 3,
+   "zamioculcas": 3
+  },
+  "seances": 76,
+  "precision_test": 0.818,
+  "seuils": {
+   "sure": 0.7,
+   "maybe": 0.55
+  }
+ }
+}
